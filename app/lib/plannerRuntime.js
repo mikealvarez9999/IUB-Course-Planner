@@ -1,6 +1,6 @@
 ﻿export function initPlannerRuntime(html2canvas) {
   const IRAS_AUTH_LOGIN_URL = process.env.NEXT_PUBLIC_IRAS_AUTH_LOGIN_URL;
-  const IRAS_OFFERS_URL = process.env.NEXT_PUBLIC_IRAS_OFFERS_URL;
+  const IRAS_OFFERS_PROXY_URL = '/api/all-offer-courses';
   const IRAS_PREREQ_PROXY_URL = '/api/prerequisites';
   const IRAS_REGISTERED_COURSES_PROXY_URL = '/api/registered-courses';
 
@@ -18,7 +18,7 @@
   // IRAS auth + endpoints
   const IRAS_AUTH_KEY = 'iras-auth-v1';
   const IRAS_OFFERS_CACHE_PREFIX = 'iras-offers-';
-  const IRAS_API_URL = IRAS_OFFERS_URL;
+  const IRAS_API_URL = IRAS_OFFERS_PROXY_URL;
 
   // Per-user course backup keys (kept for offers only)
   function getIrasBackupKey(studentId) { return `iub-courses-backup-${studentId}`; }
@@ -586,7 +586,7 @@
 
     setLoading(true);
     try {
-      const response = await fetch(IRAS_OFFERS_URL, {
+      const response = await fetch(IRAS_OFFERS_PROXY_URL, {
         method: 'POST',
         //mode: 'cors',
         cache: 'no-store',
