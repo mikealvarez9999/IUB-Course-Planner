@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import html2canvas from 'html2canvas';
 import { initPlannerRuntime } from '../lib/plannerRuntime';
 import Header from './Header';
 import CoursesPanel from './CoursesPanel';
@@ -12,7 +11,7 @@ export default function CoursePlanner() {
   const [isPlanOpen, setIsPlanOpen] = useState(false);
 
   useEffect(() => {
-    cleanupRef.current = initPlannerRuntime(html2canvas);
+    cleanupRef.current = initPlannerRuntime(() => import('html2canvas'));
     return () => {
       if (typeof cleanupRef.current === 'function') {
         cleanupRef.current();

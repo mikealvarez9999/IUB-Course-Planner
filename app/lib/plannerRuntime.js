@@ -1,4 +1,4 @@
-﻿export function initPlannerRuntime(html2canvas) {
+﻿export function initPlannerRuntime(loadHtml2Canvas) {
   const IRAS_AUTH_LOGIN_URL = process.env.NEXT_PUBLIC_IRAS_AUTH_LOGIN_URL;
   const IRAS_OFFERS_PROXY_URL = '/api/all-offer-courses';
   const IRAS_PREREQ_PROXY_URL = '/api/prerequisites';
@@ -1176,7 +1176,11 @@
     saveAll(); renderAll();
   };
 
-  $('#search').oninput = () => renderCourseTableOrCards();
+  let searchDebounceTimer = null;
+  $('#search').oninput = () => {
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => renderCourseTableOrCards(), 160);
+  };
   $('#filterDay').onchange = () => renderCourseTableOrCards();
   $('#filterStatus').onchange = () => renderCourseTableOrCards();
   $('#filterAvail').onchange = () => renderCourseTableOrCards();
@@ -1287,6 +1291,10 @@
       document.body.appendChild(wrap);
   
       // Render to canvas with current theme background
+      const html2canvasModule = typeof loadHtml2Canvas === 'function'
+        ? await loadHtml2Canvas()
+        : (loadHtml2Canvas ? { default: loadHtml2Canvas } : await import('html2canvas'));
+      const html2canvas = html2canvasModule?.default || html2canvasModule;
       const scale = Math.min(2, window.devicePixelRatio || 1); // keep stable on iOS
       const canvas = await html2canvas(wrap, {
         backgroundColor: bg,
@@ -1372,6 +1380,7 @@
   })();
 
   return () => {
+    clearTimeout(searchDebounceTimer);
     window.__IUB_PLANNER_BOOTED = false;
   };
 }
